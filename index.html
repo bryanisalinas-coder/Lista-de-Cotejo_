@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista de Cotejo - Trabajo Colaborativo</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(-45deg,#4facfe,#00f2fe,#43e97b,#38f9d7);
+    background-size:400% 400%;
+    animation:fondo 12s ease infinite;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    overflow-x:hidden;
+}
+
+@keyframes fondo{
+    0%,100%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+}
+
+.autor{
+    position:fixed;
+    top:15px;
+    left:15px;
+    color:#fff;
+    font-weight:bold;
+    background:linear-gradient(135deg,#0d6efd,#00c6ff);
+    padding:10px 18px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.3);
+    z-index:1000;
+}
+
+.iconos{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:1;
+}
+
+.icono{
+    position:absolute;
+    opacity:.18;
+    animation:subir linear infinite;
+}
+
+@keyframes subir{
+    from{transform:translateY(110vh) rotate(0deg);}
+    to{transform:translateY(-120vh) rotate(360deg);}
+}
+
+.contenedor{
+    width:95%;
+    max-width:950px;
+    background:#fff;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+    position:relative;
+    z-index:10;
+}
+
+.equipo{
+    text-align:center;
+    font-size:60px;
+    margin-bottom:15px;
+}
+
+h1{
+    text-align:center;
+    color:#0d6efd;
+}
+
+.subtitulo{
+    text-align:center;
+    color:#555;
+    margin:10px 0 20px;
+}
+
+.tabla-responsive{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    background:#0d6efd;
+    color:white;
+    padding:12px;
+}
+
+td{
+    padding:12px;
+    border-bottom:1px solid #ddd;
+}
+
+tr:hover{
+    background:#f8f9fa;
+}
+
+.radio-group{
+    display:flex;
+    justify-content:center;
+}
+
+input[type="radio"]{
+    width:22px;
+    height:22px;
+    accent-color:#0d6efd;
+    cursor:pointer;
+}
+
+label{
+    font-size:22px;
+    cursor:pointer;
+}
+
+.resultado{
+    text-align:center;
+    margin-top:25px;
+}
+
+#puntaje{
+    font-size:32px;
+    color:#0d6efd;
+    font-weight:bold;
+    margin-top:10px;
+}
+
+.barra{
+    width:100%;
+    max-width:500px;
+    height:20px;
+    background:#ddd;
+    border-radius:30px;
+    overflow:hidden;
+    margin:15px auto;
+}
+
+#progreso{
+    width:0%;
+    height:100%;
+    background:linear-gradient(90deg,#00c853,#64dd17);
+    transition:.4s;
+}
+
+#mensaje{
+    margin-top:15px;
+    font-size:24px;
+    font-weight:bold;
+}
+
+.aprobado{color:green;}
+.reprobado{color:red;}
+
+button{
+    margin-top:20px;
+    padding:12px 25px;
+    border:none;
+    border-radius:10px;
+    background:#0d6efd;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#084298;
+}
+
+@media(max-width:768px){
+    .equipo{font-size:45px;}
+    td,th{font-size:14px;}
+    #mensaje{font-size:18px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="autor">👨‍💻 Autor: Bryan Salinas</div>
+
+<div class="iconos" id="iconos"></div>
+
+<div class="contenedor">
+
+<div class="equipo">🤝👨‍🏫👩‍🏫🤝</div>
+
+<h1>Lista de Cotejo</h1>
+<p class="subtitulo">Evaluación del Trabajo Colaborativo</p>
+
+<div class="tabla-responsive">
+<table>
+<thead>
+<tr>
+<th>N°</th>
+<th>Criterio</th>
+<th>Cumple 😊</th>
+<th>No Cumple 😢</th>
+</tr>
+</thead>
+<tbody id="tabla"></tbody>
+</table>
+</div>
+
+<div class="resultado">
+<p>Puntaje obtenido:</p>
+<div id="puntaje">0 / 10</div>
+
+<div class="barra">
+<div id="progreso"></div>
+</div>
+
+<div id="mensaje"></div>
+
+<button onclick="reiniciar()">🔄 Reiniciar Evaluación</button>
+</div>
+
+</div>
+
+<script>
+const iconos = ["🤝","👥","📚","💡","🎯","👨‍🏫","👩‍🏫","🌟"];
+
+for(let i=0;i<30;i++){
+    const icono=document.createElement("div");
+    icono.className="icono";
+    icono.innerHTML=iconos[Math.floor(Math.random()*iconos.length)];
+    icono.style.left=Math.random()*100+"%";
+    icono.style.fontSize=(25+Math.random()*35)+"px";
+    icono.style.animationDuration=(10+Math.random()*15)+"s";
+    document.getElementById("iconos").appendChild(icono);
+}
+
+const criterios=[
+"Participa activamente en las actividades del grupo.",
+"Escucha y respeta las opiniones de sus compañeros.",
+"Cumple con las tareas asignadas dentro del tiempo establecido.",
+"Aporta ideas y propuestas para el desarrollo del trabajo.",
+"Mantiene una actitud de cooperación y ayuda mutua.",
+"Se comunica de manera clara y respetuosa con el equipo.",
+"Asume responsabilidades y compromisos dentro del grupo.",
+"Contribuye a la solución de problemas o dificultades.",
+"Participa en la toma de decisiones del equipo.",
+"Colabora para alcanzar los objetivos comunes."
+];
+
+const tabla=document.getElementById("tabla");
+
+criterios.forEach((criterio,i)=>{
+    tabla.innerHTML+=`
+    <tr>
+        <td>${i+1}</td>
+        <td>${criterio}</td>
+        <td>
+            <div class="radio-group">
+                <label><input type="radio" name="p${i}" value="1" onchange="calcular()"> 😊</label>
+            </div>
+        </td>
+        <td>
+            <div class="radio-group">
+                <label><input type="radio" name="p${i}" value="0" onchange="calcular()"> 😢</label>
+            </div>
+        </td>
+    </tr>`;
+});
+
+function calcular(){
+    let total=0;
+    let respondidas=0;
+
+    for(let i=0;i<criterios.length;i++){
+        const seleccion=document.querySelector(`input[name="p${i}"]:checked`);
+        if(seleccion){
+            respondidas++;
+            total+=Number(seleccion.value);
+        }
+    }
+
+    puntaje.textContent=`${total} / 10`;
+    progreso.style.width=`${total*10}%`;
+
+    if(respondidas<criterios.length){
+        mensaje.textContent=`📝 Has respondido ${respondidas} de 10 criterios.`;
+        mensaje.className="";
+        return;
+    }
+
+    if(total>=7){
+        mensaje.textContent="🏆 APROBADO - Sigue fortaleciendo tu trabajo colaborativo.";
+        mensaje.className="aprobado";
+    }else{
+        mensaje.textContent="📚 REPROBADO - Puedes mejorar tu participación y colaboración.";
+        mensaje.className="reprobado";
+    }
+}
+
+function reiniciar(){
+    document.querySelectorAll('input[type="radio"]').forEach(r=>r.checked=false);
+    puntaje.textContent="0 / 10";
+    progreso.style.width="0%";
+    mensaje.textContent="";
+    mensaje.className="";
+}
+</script>
+
+</body>
+</html>
